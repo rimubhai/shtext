@@ -109,9 +109,9 @@ export const metadata = {
     apple: "/apple-touch-icon.png",
   },
 
-  // Verification (Optional: Get code from Google Search Console)
+  // Verification (Google Search Console)
   verification: {
-    google: "zRjKUl7AelX-3eGrv-UUFVBRGxoO_CWU9QJNTsi1yl4",
+    google: ["google52cf88e9204b790e", "zRjKUl7AelX-3eGrv-UUFVBRGxoO_CWU9QJNTsi1yl4"],
   },
 };
 

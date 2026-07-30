@@ -163,6 +163,7 @@ export default function SnippetClient({ initialData, slug }) {
             onClick={copyLink}
             variant="outline"
             size="sm"
+            aria-label="Copy snippet link"
             className="flex-1 sm:flex-initial gap-1.5"
           >
             <Copy className="h-3.5 w-3.5" />
@@ -172,6 +173,7 @@ export default function SnippetClient({ initialData, slug }) {
             onClick={copyText}
             variant="default"
             size="sm"
+            aria-label="Copy snippet text content"
             className="flex-1 sm:flex-initial gap-1.5"
           >
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -200,6 +202,7 @@ export default function SnippetClient({ initialData, slug }) {
       <div className="text-center pt-4">
         <Link
           href="/"
+          aria-label="Create another snippet"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />

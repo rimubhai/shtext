@@ -125,6 +125,7 @@ export default function Hero() {
                   <button
                     type="button"
                     onClick={handleClearText}
+                    aria-label="Clear text content"
                     className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-1 font-mono transition-colors"
                   >
                     <Trash2 className="w-3 h-3" />
@@ -142,6 +143,7 @@ export default function Hero() {
               value={formData.text}
               onChange={(e) => handleChange("text", e.target.value)}
               placeholder="Paste sensitive data here..."
+              aria-label="Snippet content"
               className="min-h-[260px] sm:min-h-[320px] font-mono text-sm leading-relaxed p-4 resize-y"
             />
           </div>
@@ -161,6 +163,7 @@ export default function Hero() {
                     type="button"
                     variant="outline"
                     size="default"
+                    aria-label="Configure snippet options"
                     className="h-10 px-4 gap-2 font-medium"
                   >
                     <SlidersHorizontal className="w-4 h-4" />

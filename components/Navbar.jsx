@@ -24,6 +24,7 @@ function SearchButton() {
       type="submit"
       variant="ghost"
       size="icon"
+      aria-label="Search snippet"
       className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground hover:text-foreground"
       disabled={pending}
     >
@@ -65,6 +66,7 @@ export default function Navbar() {
                 type="text"
                 name="accessCode"
                 placeholder="Enter PIN..."
+                aria-label="Enter PIN or snippet code"
                 className="pr-9 h-9 text-xs sm:text-sm font-mono"
                 required
               />
@@ -80,14 +82,15 @@ export default function Navbar() {
           {/* Actions */}
           <div className="flex items-center gap-2 shrink-0">
             {pathname !== "/" && (
-              <Link href="/">
+              <Link href="/" aria-label="Create New Snippet">
                 <Button
                   variant="default"
                   size="sm"
+                  aria-label="Create New Snippet"
                   className="h-9 px-3 text-xs sm:text-sm gap-1.5 font-medium"
                 >
                   <Plus className="h-4 w-4" />
-                  <span className="hidden sm:inline">New Snippet</span>
+                  <span className="sr-only sm:not-sr-only sm:inline">New Snippet</span>
                 </Button>
               </Link>
             )}
