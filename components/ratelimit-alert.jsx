@@ -35,24 +35,21 @@ export default function RateLimitAlert({ resetTime, onExpire }) {
   if (!resetTime || timeLeft <= 0) return null;
 
   return (
-    <div className="bg-red-50 dark:bg-red-900/20 border-2 border-red-600 p-4 shadow-[4px_4px_0_0_#dc2626] animate-in fade-in slide-in-from-top-2 w-full text-center">
-      <div className="flex flex-col items-center justify-center gap-2">
-        <AlertTriangle className="h-8 w-8 text-red-600 mb-1" />
-        <h3 className="font-black uppercase text-red-600 tracking-wider text-xl">
-          Limit Crossed
+    <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive shadow-sm animate-in fade-in slide-in-from-top-1 w-full text-center">
+      <div className="flex flex-col items-center justify-center gap-1.5">
+        <AlertTriangle className="h-6 w-6 text-destructive" />
+        <h3 className="font-semibold text-sm tracking-tight text-destructive">
+          Rate Limit Exceeded
         </h3>
-        <p className="text-sm font-mono text-red-600/80 mb-2">
-          You've exceeded the request limit. Please wait before trying again.
+        <p className="text-xs text-muted-foreground">
+          Too many requests. Please wait before trying again.
         </p>
-        <div className="flex items-center justify-center gap-2 bg-red-100 dark:bg-red-900/50 px-4 py-2 border-2 border-red-600">
-          <Clock className="w-5 h-5 text-red-600 animate-pulse" />
-          <span className="font-bold font-mono text-red-600 text-lg">
+        <div className="flex items-center justify-center gap-1.5 bg-background border px-3 py-1.5 rounded-md mt-1">
+          <Clock className="w-4 h-4 text-destructive animate-pulse" />
+          <span className="font-mono font-medium text-xs text-foreground">
             {timeLeft} {timeLeft === 1 ? "second" : "seconds"}
           </span>
         </div>
-        <p className="text-xs text-red-500/60 mt-1 font-mono">
-          Page will refresh automatically...
-        </p>
       </div>
     </div>
   );

@@ -5,9 +5,9 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import connectDB from "@/utils/db";
 import Snippet from "@/utils/Snippet";
-import bcrypt from "bcryptjs";
 import { encrypt, decrypt } from "@/utils/crypto";
 import { ratelimit } from "@/utils/ratelimit";
+import { hashPassword, verifyPassword } from "@/utils/auth-hash";
 
 // Map durations to milliseconds
 const DURATION_MAP = {
@@ -27,8 +27,8 @@ const DURATION_MAP = {
 // --- 1. CREATE SNIPPET (Server Action) ---
 export async function createSnippet(prevState, formData) {
   const ip = (await headers()).get("x-forwarded-for") || "unknown";
-  
-  // Rate Limit: Prevent spam creation
+
+  // Rate Limit Check
   const { success: limitSuccess, reset } = await ratelimit.limit(`create_web_${ip}`);
   if (!limitSuccess) {
     return { success: false, message: "Too many requests. Please slow down.", reset };
@@ -54,20 +54,15 @@ export async function createSnippet(prevState, formData) {
 
   await connectDB();
 
-  // Slug Logic
+  // Custom Slug vs Auto Slug
   let slug = customSlug?.trim().replace(/[^a-zA-Z0-9-_]/g, "");
 
-  if (slug) {
-    const existing = await Snippet.findOne({ slug }).lean();
-    if (existing) return { success: false, message: "Custom PIN is already taken." };
-  }
-
   // Password & Encryption
-  const hashedPassword = (protection === "password" && passwordRaw) 
-    ? await bcrypt.hash(passwordRaw, 10) 
+  const hashedPassword = (protection === "password" && passwordRaw)
+    ? await hashPassword(passwordRaw)
     : null;
 
-  const encryptedContent = encrypt(text); // 🔒 Encrypt before saving
+  const encryptedContent = encrypt(text);
 
   let created = false;
   let attempts = 0;
@@ -76,7 +71,7 @@ export async function createSnippet(prevState, formData) {
     if (!slug) {
       slug = nanoid(6);
     }
-    
+
     try {
       await Snippet.create({
         content: encryptedContent,
@@ -87,8 +82,8 @@ export async function createSnippet(prevState, formData) {
       created = true;
     } catch (error) {
       if (error.code === 11000 && !customSlug) {
-        // Automatic slug collision, retry
-        slug = null; // Important to wipe it so the next loop run regenerates it
+        // Slug collision, try again with a new random slug
+        slug = null;
         attempts++;
       } else if (error.code === 11000 && customSlug) {
         return { success: false, message: "Custom PIN is already taken." };
@@ -143,11 +138,10 @@ export async function accessSnippet(prevState, formData) {
   }
 }
 
-// --- 3. VERIFY & DECRYPT (Secure Password Check) ---
+// --- 3. VERIFY & DECRYPT (Fast Secure Password Check) ---
 export async function verifySnippetPassword(slug, password) {
   const ip = (await headers()).get("x-forwarded-for") || "unknown";
-  
-  // Rate Limit: Prevent brute-force password guessing
+
   const { success: limitSuccess, reset } = await ratelimit.limit(`verify_web_${ip}`);
   if (!limitSuccess) {
     return { success: false, message: "Too many attempts. Please slow down.", reset };
@@ -165,23 +159,17 @@ export async function verifySnippetPassword(slug, password) {
       return { success: false, message: "Snippet not found." };
     }
 
-    // Expiry Check
     if (snippet.expireAt && new Date(snippet.expireAt) <= new Date()) {
-       return { success: false, message: "Snippet expired." };
+      return { success: false, message: "Snippet expired." };
     }
 
-    // Verify Password
-    const isMatch = await bcrypt.compare(password, snippet.password);
+    const isMatch = await verifyPassword(password, snippet.password);
     if (!isMatch) {
-       // Anti-timing attack delay
-       await new Promise(r => setTimeout(r, 500));
-       return { success: false, message: "Incorrect password." };
+      return { success: false, message: "Incorrect password." };
     }
 
-    // Success: Decrypt and Return
     const content = decrypt(snippet.content);
     return { success: true, content };
-
   } catch (error) {
     console.error("Verify Action Error:", error);
     return { success: false, message: "Server error." };

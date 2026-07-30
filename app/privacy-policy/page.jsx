@@ -1,139 +1,126 @@
-import Link from "next/link";
-import { Shield, Eye, Database, Lock, ArrowLeft } from "lucide-react";
+import Container from "@/components/container";
 import { Button } from "@/components/ui/button";
-import Container from "@/components/Container";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { ArrowLeft, ShieldCheck, Lock, Clock, KeyRound } from "lucide-react";
+import Link from "next/link";
 
 export const metadata = {
-  title: "Privacy Policy | Sh...TEXT",
-  description: "How we handle (and don't handle) your data.",
+  title: "Privacy Policy | Sh...Text",
+  description: "Minimal data retention, AES-256-GCM encryption, and automatic snippet deletion.",
 };
 
 export default function PrivacyPolicy() {
+  const securityPractices = [
+    {
+      icon: ShieldCheck,
+      title: "AES-256-GCM Encryption",
+      description:
+        "Snippet payloads are encrypted with AES-256-GCM (Galois/Counter Mode). Each record includes a random 96-bit IV and an authentication tag to prevent tampering.",
+    },
+    {
+      icon: KeyRound,
+      title: "Scrypt Password Hashing",
+      description:
+        "Passwords are hashed using Node's native scrypt key derivation. Verification uses constant-time byte comparison to prevent timing attacks.",
+    },
+    {
+      icon: Clock,
+      title: "Automatic TTL Deletion",
+      description:
+        "MongoDB automatically removes snippet documents when their expireAt timestamp is reached. Expired data is permanently deleted.",
+    },
+    {
+      icon: Lock,
+      title: "Zero Account Tracking",
+      description:
+        "No user registration, email requirements, or persistent user profiles are collected to use the service.",
+    },
+  ];
+
   return (
-    <Container className="py-5">
-      <div className="w-full space-y-12">
-        {/* HEADER */}
-        <section className="space-y-6 text-center sm:text-left border-b-2 border-black dark:border-white pb-8">
-          <h1 className="text-4xl sm:text-6xl font-black tracking-tighter uppercase drop-shadow-[4px_4px_0_var(--shadow-color)] dark:drop-shadow-[2px_3px_0_var(--shadow-dark-color)] ">
-            Privacy Policy
-          </h1>
-          <p className="text-lg sm:text-xl font-medium text-muted-foreground font-mono max-w-2xl">
-            We don&apos;t want your data. We don&apos;t sell your data. We can&apos;t even read
-            your data.
+    <Container className="py-10 sm:py-16 space-y-12 sm:space-y-16">
+      {/* Header */}
+      <section className="space-y-3 border-b pb-8">
+        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
+          Privacy Policy
+        </h1>
+        <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
+          Sh...Text is designed around data minimization. We only store the encrypted payload and necessary metadata required to serve your snippet until it expires.
+        </p>
+      </section>
+
+      {/* Database Schema Transparency */}
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
+        <div className="space-y-3">
+          <h2 className="text-xl font-bold tracking-tight">Database Transparency</h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Below is an exact example of how a snippet document is structured in our database. Encrypted payloads are formatted as <code className="text-xs bg-muted px-1.5 py-0.5 rounded">iv:authTag:ciphertext</code>.
           </p>
-          <p className="text-sm font-bold uppercase tracking-widest text-primary">
-            Last Updated: {new Date().toLocaleDateString()}
-          </p>
-        </section>
-
-        {/* SECTION 1: THE DATA */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="md:col-span-1 space-y-4">
-            <h2 className="text-2xl font-black uppercase flex items-center gap-2">
-              <Database className="h-6 w-6" /> What We Store
-            </h2>
-            <p className="font-mono text-sm text-muted-foreground leading-relaxed">
-              When you create a snippet, we create a single document in our
-              MongoDB database.
-              <br />
-              <br />
-              <strong>On the right</strong> is a real example of what a saved
-              snippet looks like in our database.
-            </p>
-          </div>
-
-          {/* THE JSON SNIPPET UI */}
-          <div className="md:col-span-2 relative  group">
-            <div className="relative bg-[#1e1e1e] border-2 border-primary p-6 shadow-[8px_8px_0_0_rgba(0,0,0,1)] dark:shadow-[8px_8px_0_0_rgba(255,255,255,1)] overflow-hidden">
-              {/* Fake Terminal Header */}
-              <div className="flex items-center gap-2  mb-4 border-b border-white/20 pb-2">
-                <div className="w-3 h-3 rounded-full bg-red-500" />
-                <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                <div className="w-3 h-3 rounded-full bg-green-500" />
-                <span className="ml-2 text-xs font-mono text-gray-400">
-                  mongodb_viewer.exe
-                </span>
-              </div>
-
-              {/* The Code */}
-              <pre className="font-mono text-xs py-2  text-green-400 overflow-x-auto custom-scrollbar">
-                {`{
-  "_id": { "$oid": "696e083e..." },
-  
-  // 🔒 THIS IS YOUR CONTENT (AES-256 Encrypted)
-  "content": "f11b11586ce03a29d3fa...:08ffc4c84473ea64...",
-  
-  "slug": "PostmanTest01",
-
-  // 🔑 THIS IS YOUR PASSWORD (Bcrypt Hash)
-  "password": "$2b$10$jyiZNRBU51HXS1qQC5lcL...",
-  
-  // ⏳ SELF-DESTRUCT TIMER
-  "expireAt": { "$date": "2026-01-19T11:32:30.573Z" },
-  "createdAt": "2026-01-19T10:32:30.574Z"
-}`}
-              </pre>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 2: BREAKDOWN */}
-        <section className="space-y-8">
-          <h2 className="text-3xl font-black uppercase border-l-8 border-primary pl-4">
-            The Breakdown
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <PolicyCard icon={<Lock />} title="Encryption">
-              Your text is encrypted using <strong>AES-256-CBC</strong> before
-              it leaves our server. The random string you see in{" "}
-              <code>&quot;content&quot;</code> is unreadable without the secret key.
-            </PolicyCard>
-
-            <PolicyCard icon={<Eye />} title="Passwords">
-              We do not store plain-text passwords. We store a{" "}
-              <strong>Bcrypt Hash</strong> (that scary looking string starting
-              with <code>$2b$10$</code>). We can verify your password matches,
-              but we cannot tell you what it is.
-            </PolicyCard>
-
-            <PolicyCard icon={<Shield />} title="No Analytics">
-              We do not use Google Analytics, Facebook Pixel, or any third-party
-              trackers. We use a simple server-side counter for rate limiting
-              (Upstash) to prevent abuse.
-            </PolicyCard>
-
-            <PolicyCard icon={<Database />} title="Deletion">
-              The <code>expireAt</code> field tells MongoDB when to delete this
-              document. Once that time is reached, the data is permanently
-              erased from the hard drive.
-            </PolicyCard>
-          </div>
-        </section>
-
-        {/* BACK BUTTON */}
-        <div className="pt-8 border-t-2 border-black/10 dark:border-white/10 flex justify-center">
-          <Link href="/">
-            <Button className="h-12 px-8 rounded-none border-2 border-black dark:border-white shadow-[4px_4px_0_0_rgba(0,0,0,1)] dark:shadow-[4px_4px_0_0_rgba(255,255,255,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)] hover:dark:shadow-none transition-all font-bold text-base bg-primary text-primary-foreground">
-              <ArrowLeft className="mr-2 h-4 w-4" /> Back to Home
-            </Button>
-          </Link>
         </div>
+
+        {/* Code Preview Card */}
+        <div className="lg:col-span-2 rounded-xl border bg-muted/50 overflow-hidden shadow-xs">
+          <div className="flex items-center gap-2 px-4 py-2.5 bg-muted border-b text-xs font-mono text-muted-foreground">
+            <div className="w-2.5 h-2.5 rounded-full bg-destructive/60" />
+            <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/60" />
+            <div className="w-2.5 h-2.5 rounded-full bg-green-500/60" />
+            <span className="ml-2 font-mono">snippet_schema.json</span>
+          </div>
+
+          <pre className="p-4 sm:p-6 font-mono text-xs text-foreground overflow-x-auto leading-relaxed">
+            {`{
+  "_id": { "$oid": "66a8e12b..." },
+
+  // 🔒 Encrypted Content (format: iv:authTag:ciphertext)
+  "content": "3a7b9c12f4e5a6d7b8c9d0e1:f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3:f11b11586ce03a2...",
+
+  // 🔗 Unique Link Slug
+  "slug": "project-x",
+
+  // 🔑 Scrypt Password Hash (null if public)
+  "password": "scrypt:4a9c12f4e5a6d7b8:8b2e3f4a5b6c7d8e9...",
+
+  // ⏳ Expiration Timestamp (MongoDB TTL Index)
+  "expireAt": { "$date": "2026-07-30T18:00:00.000Z" },
+  "createdAt": { "$date": "2026-07-30T17:45:00.000Z" }
+}`}
+          </pre>
+        </div>
+      </section>
+
+      {/* Security Architecture */}
+      <section className="space-y-6 pt-4">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Technical Practices</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+          {securityPractices.map((practice) => {
+            const Icon = practice.icon;
+            return (
+              <Card key={practice.title} className="shadow-xs border">
+                <CardHeader className="space-y-2 pb-2">
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <CardTitle className="text-base font-semibold">{practice.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {practice.description}
+                  </p>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Back Button */}
+      <div className="pt-6 border-t flex justify-center">
+        <Link href="/">
+          <Button variant="default" size="lg" className="gap-2 font-medium">
+            <ArrowLeft className="h-4 w-4" /> Back to Home
+          </Button>
+        </Link>
       </div>
     </Container>
-  );
-}
-
-function PolicyCard({ icon, title, children }) {
-  return (
-    <div className="border-2 border-black dark:border-white p-6 bg-card dark:hover:drop-shadow-[4px_4px_0_var(--shadow-dark-color)] hover:drop-shadow-[4px_4px_0_var(--shadow-color)] duration-300   transition-colors">
-      <div className="flex items-center gap-3 mb-3 text-primary">
-        {icon}
-        <h3 className="text-xl font-black uppercase">{title}</h3>
-      </div>
-      <p className="font-mono text-sm text-muted-foreground leading-relaxed">
-        {children}
-      </p>
-    </div>
   );
 }

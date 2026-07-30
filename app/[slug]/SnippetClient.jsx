@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "next-toast";
-import { Lock, Copy, Check, Clock, Unlock } from "lucide-react";
+import { Lock, Copy, Check, Clock, ArrowLeft, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { verifySnippetPassword } from "@/utils/action";
-import Container from "@/components/Container";
-import RateLimitAlert from "@/components/RateLimitAlert";
+import RateLimitAlert from "@/components/ratelimit-alert";
 
 export default function SnippetClient({ initialData, slug }) {
   const router = useRouter();
@@ -21,7 +22,6 @@ export default function SnippetClient({ initialData, slug }) {
   const [passwordInput, setPasswordInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
-
   const [resetTime, setResetTime] = useState(null);
 
   // Auto-copy link effect
@@ -31,24 +31,22 @@ export default function SnippetClient({ initialData, slug }) {
     if (!isNew) return;
 
     const cleanUrl = `${window.location.origin}/${slug}`;
-
     let ignore = false;
 
     async function copyAndReplace() {
       try {
         await navigator.clipboard.writeText(cleanUrl);
-        if (!ignore) toast.success("Link copied");
+        if (!ignore) toast.success("Link copied to clipboard");
       } catch {
-        // Fallback for browsers without navigator.clipboard
         try {
           const textarea = document.createElement("textarea");
           textarea.value = cleanUrl;
-          textarea.style.position = "fixed"; // avoid scrolling to bottom
+          textarea.style.position = "fixed";
           document.body.appendChild(textarea);
           textarea.select();
           document.execCommand("copy");
           document.body.removeChild(textarea);
-          if (!ignore) toast.success("Link copied");
+          if (!ignore) toast.success("Link copied to clipboard");
         } catch {
           if (!ignore) toast.error("Failed to copy — press Ctrl+C to copy");
         }
@@ -61,19 +59,17 @@ export default function SnippetClient({ initialData, slug }) {
 
     copyAndReplace();
 
-    // optional cleanup if needed
     return () => {
       ignore = true;
     };
   }, [searchParams, slug]);
 
-  // Unlock Function (Updated to use Server Action)
+  // Unlock Function
   const handleUnlock = async (e) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      // 👇 CHANGED: Calling Server Action directly instead of fetch()
       const result = await verifySnippetPassword(slug, passwordInput.trim());
 
       if (!result.success) {
@@ -85,7 +81,6 @@ export default function SnippetClient({ initialData, slug }) {
         return;
       }
 
-      // Success: Action returns decrypted content
       setContent(result.content || "");
       setIsLocked(false);
       setPasswordInput("");
@@ -114,106 +109,103 @@ export default function SnippetClient({ initialData, slug }) {
   // LOCKED STATE UI
   if (isLocked) {
     return (
-      <Container>
-        <div className="w-full max-w-md mx-auto bg-card border-2 border-black dark:border-white shadow-[8px_8px_0_0_rgba(0,0,0,1)] dark:shadow-[8px_8px_0_0_rgba(255,255,255,1)] p-8 text-center space-y-6">
-          <div className="mx-auto w-16 h-16 bg-accent border-2 border-black dark:border-white flex items-center justify-center shadow-[4px_4px_0_0_rgba(0,0,0,1)] dark:shadow-[4px_4px_0_0_rgba(255,255,255,1)]">
-            <Lock className="h-8 w-8 text-foreground" />
-          </div>
-          <div>
-            <h2 className="text-2xl font-black text-foreground">
-              Password Required
-            </h2>
-            <p className="text-sm font-mono text-muted-foreground mt-2">
-              This snippet is locked.
-            </p>
-          </div>
-          <form onSubmit={handleUnlock} className="space-y-4">
-            <Input
-              type="password"
-              required
-              value={passwordInput}
-              onChange={(e) => setPasswordInput(e.target.value)}
-              placeholder="Enter password"
-              className="h-12 border-2 border-black dark:border-white focus-visible:ring-0 shadow-[4px_4px_0_0_rgba(0,0,0,1)] dark:shadow-[4px_4px_0_0_rgba(255,255,255,1)]"
-            />
-            {resetTime > 0 && <RateLimitAlert resetTime={resetTime} onExpire={() => setResetTime(null)} />}
-            {!resetTime && (
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full h-12 font-bold bg-primary text-primary-foreground border-2 border-black dark:border-white shadow-[4px_4px_0_0_rgba(0,0,0,1)] dark:shadow-[4px_4px_0_0_rgba(255,255,255,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)] hover:dark:shadow-none transition-all"
-              >
-                {loading ? "Verifying..." : "Unlock Snippet"}
-              </Button>
-            )}
-          </form>
-        </div>
-      </Container>
+      <div className="w-full max-w-md mx-auto py-8">
+        <Card className="shadow-sm text-center">
+          <CardHeader className="pt-8 pb-4 space-y-3">
+            <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+              <Lock className="h-6 w-6" />
+            </div>
+            <CardTitle className="text-xl font-bold">Password Protected</CardTitle>
+            <CardDescription className="text-sm">
+              Enter the password to decrypt and view this snippet.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pb-8 space-y-4">
+            <form onSubmit={handleUnlock} className="space-y-4">
+              <Input
+                type="password"
+                required
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                placeholder="Enter password..."
+                className="font-mono text-sm"
+              />
+              {resetTime > 0 && (
+                <RateLimitAlert resetTime={resetTime} onExpire={() => setResetTime(null)} />
+              )}
+              {!resetTime && (
+                <Button type="submit" disabled={loading} className="w-full font-medium">
+                  {loading ? "Verifying..." : "Unlock Snippet"}
+                </Button>
+              )}
+            </form>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
-  // UNLOCKED STATE UI (No changes)
+  // UNLOCKED STATE UI
   return (
-    <Container>
-      <div className="w-full space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <div className="bg-card p-4 border-2 border-black dark:border-white shadow-[4px_4px_0_0_rgba(0,0,0,1)] dark:shadow-[4px_4px_0_0_rgba(255,255,255,1)] flex flex-col sm:flex-row justify-between items-center gap-4">
-          <div className="flex items-center text-foreground font-mono font-bold text-sm bg-accent/30 px-3 py-1 border-2 border-black/10 dark:border-white/10">
-            <Clock className="h-4 w-4 mr-2" />
-            <span>
-              {initialData.expireAt === "Never"
-                ? "Expires: Never"
-                : `Expires: ${new Date(initialData.expireAt).toLocaleString()}`}
-            </span>
-          </div>
-          <div className="flex gap-4">
-            <Button
-              onClick={copyLink}
-              variant="outline"
-              className="h-10 border-2 border-black dark:border-white shadow-[4px_4px_0_0_rgba(0,0,0,1)] dark:shadow-[4px_4px_0_0_rgba(255,255,255,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)] hover:dark:shadow-none transition-all font-bold"
-            >
-              Copy Link
-            </Button>
-            <Button
-              onClick={copyText}
-              className="h-10 border-2 border-black dark:border-white shadow-[4px_4px_0_0_rgba(0,0,0,1)] dark:shadow-[4px_4px_0_0_rgba(255,255,255,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)] hover:dark:shadow-none transition-all font-bold bg-primary text-primary-foreground"
-            >
-              {copied ? (
-                <Check className="h-4 w-4 mr-2" />
-              ) : (
-                <Copy className="h-4 w-4 mr-2" />
-              )}
-              {copied ? "Copied" : "Copy Text"}
-            </Button>
-          </div>
+    <div className="w-full max-w-4xl mx-auto space-y-4 animate-in fade-in duration-300">
+      {/* Status & Action Bar */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-card p-4 rounded-xl border shadow-sm">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground font-mono">
+          <Clock className="h-4 w-4 text-primary shrink-0" />
+          <span>
+            {initialData.expireAt === "Never"
+              ? "Expires: Never"
+              : `Expires: ${new Date(initialData.expireAt).toLocaleString()}`}
+          </span>
         </div>
-
-        {/* Content Window */}
-        <div className="bg-card border-2 border-black dark:border-white shadow-[8px_8px_0_0_rgba(0,0,0,1)] dark:shadow-[8px_8px_0_0_rgba(255,255,255,1)] overflow-hidden">
-          {/* Decorative Bar */}
-          <div className="bg-muted border-b-2 border-black dark:border-white px-4 py-3 flex items-center justify-between">
-            <div className="flex gap-2">
-              <div className="w-3 h-3 border-2 border-black bg-background rounded-full" />
-              <div className="w-3 h-3 border-2 border-black bg-background rounded-full" />
-            </div>
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
-              Decrypted Content
-            </span>
-          </div>
-
-          <pre className="p-6 sm:p-8 font-mono text-sm sm:text-base text-foreground bg-background whitespace-pre-wrap overflow-auto max-h-[70vh]">
-            {content}
-          </pre>
-        </div>
-
-        <div className="text-center pt-8">
-          <Link
-            href="/"
-            className="text-sm font-bold text-muted-foreground hover:text-primary hover:underline"
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <Button
+            onClick={copyLink}
+            variant="outline"
+            size="sm"
+            className="flex-1 sm:flex-initial gap-1.5"
           >
-            ← Create a new snippet
-          </Link>
+            <Copy className="h-3.5 w-3.5" />
+            <span>Copy Link</span>
+          </Button>
+          <Button
+            onClick={copyText}
+            variant="default"
+            size="sm"
+            className="flex-1 sm:flex-initial gap-1.5"
+          >
+            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            <span>{copied ? "Copied" : "Copy Text"}</span>
+          </Button>
         </div>
       </div>
-    </Container>
+
+      {/* Content Window */}
+      <Card className="overflow-hidden shadow-sm p-0">
+        <div className="bg-muted/50 border-b px-4 py-2.5 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
+            <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+            <span>Decrypted Content</span>
+          </div>
+          <Badge variant="outline" className="font-mono text-[11px]">
+            {content.length} chars
+          </Badge>
+        </div>
+        <pre className="p-4 sm:p-6 font-mono text-sm sm:text-base text-foreground bg-background whitespace-pre-wrap overflow-auto max-h-[65vh] leading-relaxed">
+          {content}
+        </pre>
+      </Card>
+
+      {/* Back Link */}
+      <div className="text-center pt-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Create another snippet
+        </Link>
+      </div>
+    </div>
   );
 }

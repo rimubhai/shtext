@@ -21,7 +21,7 @@ const DURATION_MAP = {
   "7d": 7 * 24 * 60 * 60 * 1000,
   "15d": 15 * 24 * 60 * 60 * 1000,
   "30d": 30 * 24 * 60 * 60 * 1000,
-  "forever": null,
+  forever: null,
 };
 
 export async function POST(req) {
@@ -31,19 +31,21 @@ export async function POST(req) {
     if (!auth.success) {
       return NextResponse.json(
         { success: false, message: "Unauthorized: Invalid API Key" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
     // 2. Rate Limit (Per API Key OR Per IP)
     const ip = (await headers()).get("x-forwarded-for") || "unknown";
     const identifier = auth.key || ip; // Prioritize API key for limit tracking
-    
-    const { success: limitSuccess } = await ratelimit.limit(`create_${identifier}`);
+
+    const { success: limitSuccess } = await ratelimit.limit(
+      `create_${identifier}`,
+    );
     if (!limitSuccess) {
       return NextResponse.json(
         { success: false, message: "Too many requests. Please slow down." },
-        { status: 429 }
+        { status: 429 },
       );
     }
 
@@ -54,27 +56,29 @@ export async function POST(req) {
     if (!text || typeof text !== "string" || !text.trim()) {
       return NextResponse.json(
         { success: false, message: "Content is required." },
-        { status: 400 }
+        { status: 400 },
       );
     }
     if (text.length > 100000) {
       return NextResponse.json(
         { success: false, message: "Content too large (Max 100KB)." },
-        { status: 413 }
+        { status: 413 },
       );
     }
 
     await connectDB();
 
     // 4. Handle Slug
-    let slug = customSlug ? customSlug.trim().replace(/[^a-zA-Z0-9-_]/g, "") : nanoid(6);
-    
+    let slug = customSlug
+      ? customSlug.trim().replace(/[^a-zA-Z0-9-_]/g, "")
+      : nanoid(6);
+
     if (customSlug) {
       const existing = await Snippet.findOne({ slug });
       if (existing) {
         return NextResponse.json(
           { success: false, message: "Custom PIN is already taken." },
-          { status: 409 }
+          { status: 409 },
         );
       }
     } else {
@@ -88,9 +92,10 @@ export async function POST(req) {
     }
 
     // 5. Hash Password & Encrypt Content
-    const hashedPassword = (password && password.trim()) 
-      ? await bcrypt.hash(password.trim(), 10) 
-      : null;
+    const hashedPassword =
+      password && password.trim()
+        ? await bcrypt.hash(password.trim(), 10)
+        : null;
 
     const encryptedContent = encrypt(text);
 
@@ -110,12 +115,11 @@ export async function POST(req) {
     });
 
     return NextResponse.json({ success: true, slug });
-
   } catch (error) {
     console.error("Create API Error:", error);
     return NextResponse.json(
       { success: false, message: "Internal Server Error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

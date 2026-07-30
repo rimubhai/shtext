@@ -1,186 +1,148 @@
-# Sh...TEXT — Secure Self-Destructing Notes
+# Sh...TEXT
 
-Sh...TEXT is a production-ready, secure Pastebin alternative. It allows users to share sensitive information (passwords, API keys, confidential notes) via temporary, encrypted links that self-destruct after a set duration.
+Sh...TEXT is an open-source, temporary pastebin for sharing text, code snippets, and passwords securely. Notes self-destruct automatically when they reach their expiration time.
 
-Built with Next.js App Router, protected by AES-256 Encryption, and hardened against abuse with Upstash Rate Limiting.
+Built with Next.js 16, Tailwind CSS v4, Shadcn UI, AES-256-GCM encryption, and MongoDB.
 
 ---
 
 ## Features
 
-*  Self-Destructing: Notes are automatically deleted from the database after expiration (TTL).
-*  Zero-Leak Storage: Content is encrypted with AES-256-CBC before it touches the database. Even the admin cannot read the notes.
-*  Password Protection: Optional bcrypt-hashed password protection for extra security.
-*  Anti-Abuse System: Integrated Upstash Redis rate limiting to prevent brute-force attacks and spam.
-*  API-First Design: Secure API endpoints guarded by `x-api-key` headers for Mobile App integration.
-*  Modern UI: Built with Tailwind CSS, Shadcn UI, and Lucide Icons.
+- **AES-256-GCM Encryption**: Payloads are encrypted with AES-256-GCM (Galois/Counter Mode) using a random initialization vector (IV) and authentication tag (`authTag`).
+- **Direct Server Queries**: Server components query MongoDB directly in memory, bypassing HTTP fetch loops to load snippets in ~10ms.
+- **Scrypt Password Protection**: Optional password protection uses Node.js native `crypto.scrypt` with constant-time byte verification (`crypto.timingSafeEqual`).
+- **Automatic TTL Deletion**: MongoDB TTL indexes handle automatic deletion of expired snippet documents.
+- **Rate Limiting**: Sliding-window rate limiting powered by Upstash Redis prevents automated spam and brute-force attempts.
+- **Responsive UI**: Built with Tailwind CSS v4 and Shadcn UI components.
 
 ---
 
 ## Tech Stack
 
-* Framework: Next.js 14 (App Router, Server Actions)
-* Database: MongoDB (Mongoose ORM)
-* Rate Limiting: Upstash Redis (`@upstash/ratelimit`)
-* Styling: Tailwind CSS
-* Components: Shadcn UI
-* Cryptography: Node.js `crypto` (AES-256) & `bcryptjs`
+- **Framework**: Next.js 16 (App Router, Server Actions, React Server Components)
+- **Database**: MongoDB with Mongoose ORM
+- **Cryptography**: Node.js `crypto` (`aes-256-gcm` and `scrypt`)
+- **Rate Limiting**: Upstash Redis (`@upstash/ratelimit`)
+- **UI & Icons**: Tailwind CSS v4, Shadcn UI, Lucide Icons
 
 ---
 
 ## Getting Started
 
-Follow these steps to run the project locally.
-
 ### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/rimu-7/shtext.git
-cd sh-text
-
+cd text-share
 ```
 
 ### 2. Install Dependencies
 
 ```bash
-npm install
-
+pnpm install
 ```
 
 ### 3. Environment Setup
 
-Create a `.env` file in the root directory. You need to generate secure keys for this.
+Create a `.env` file in the root directory.
 
-Generate Keys (Run in terminal):
+Generate a 32-byte (64 hex characters) encryption key in your terminal:
 
 ```bash
-# Generate Encryption Key (32 bytes / 64 hex chars)
 openssl rand -hex 32
-
-# Generate API Access Keys (16 bytes / 32 hex chars)
-openssl rand -hex 16
-
 ```
 
-Paste into `.env`:
+Add your environment variables to `.env`:
 
 ```env
-# 1. Database Connection
+# Database Connection
 MONGODB_URI="mongodb+srv://your_user:your_pass@cluster.mongodb.net/sh-text"
 
-# 2. Upstash Redis (For Rate Limiting)
-# Create a free database at https://console.upstash.com/
+# Upstash Redis (For Rate Limiting)
 UPSTASH_REDIS_REST_URL="https://your-db.upstash.io"
 UPSTASH_REDIS_REST_TOKEN="your_upstash_token"
 
-# 3. Security (AES-256 Encryption) - MUST be 64 characters long
-ENCRYPTION_KEY="paste_your_generated_64_char_key_here"
-
-# 4. API Authorization
-# Comma-separated list of keys allowed to access the API (e.g. one for Web, one for Android)
-API_SECRET_KEYS="web-key-12345,android-key-67890"
-
-# 5. Frontend Access
-# Must match one of the keys above so the website can talk to the API
-NEXT_PUBLIC_WEB_API_KEY="web-key-12345"
-
+# AES-256-GCM Key (Must be 64 hex characters)
+ENCRYPTION_KEY="your_64_character_hex_key_here"
 ```
 
-### 4. Run the Server
+### 4. Run the Development Server
 
 ```bash
-npm run dev
-
+pnpm dev
 ```
 
-Open [http://localhost:3000](https://www.google.com/search?q=http://localhost:3000) with your browser.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## Security Architecture
+## Security Details
 
-This project implements a multi-layered security approach:
-
-1. Transport Layer: All data relies on HTTPS (Standard Vercel deployment).
-2. Access Layer:
-* API Keys: Routes are protected by a whitelist of API keys.
-* Rate Limiting: IP and Key-based throttling prevents bot attacks (10 req/10s).
-
-
-3. Application Layer:
-* Passwords: Hashed using `bcrypt` (work factor 10). Plain text passwords are never stored.
-
-
-4. Data Layer:
-* Encryption: Content is encrypted using `AES-256-CBC` with a unique Initialization Vector (IV) for every record.
-* TTL: MongoDB handles automatic deletion of expired records.
-
-
+- Data is encrypted with `AES-256-GCM` before it is saved to MongoDB. The database stores payloads in the format `iv:authTag:ciphertext`.
+- Passwords are key-derived using Node's native `crypto.scrypt` and compared in constant time (`crypto.timingSafeEqual`) to mitigate timing attacks.
+- Expiration is enforced by MongoDB's TTL index engine.
+- Rate limiting uses Upstash Redis with a sliding window mechanism.
 
 ---
 
-## API Documentation
-
-This backend is designed to serve both the web frontend and mobile apps.
-
-Base URL: `https://your-domain.com`
-
-### Headers Required
-
-All requests must include the API Key header:
-| Header | Value | Description |
-| :--- | :--- | :--- |
-| `Content-Type` | `application/json` | Standard JSON payload |
-| `x-api-key` | `your_secret_key` | From `.env` allowed list |
+## API Endpoints
 
 ### 1. Create Snippet
 
-POST `/api/snippet/create`
+`POST /api/snippet/create`
 
-Body:
-
+Request Body:
 ```json
 {
   "text": "Secret content here...",
-  "duration": "1h",          // Options: 15m, 30m, 1h, 2h, 6h, 12h, 24h, 7d
-  "customSlug": "my-pin",    // Optional: Custom URL ending
-  "password": "secret_pass"  // Optional: Password protection
+  "duration": "1h",          // Options: 15m, 30m, 1h, 2h, 6h, 12h, 24h, 7d, 15d, 30d
+  "customSlug": "my-slug",    // Optional
+  "password": "secret_pass"  // Optional
 }
-
 ```
 
 Response (200 OK):
-
 ```json
 {
   "success": true,
-  "slug": "my-pin"
+  "slug": "my-slug"
 }
-
 ```
 
-### 2. Verify & Retrieve Snippet
+### 2. Retrieve Snippet
 
-POST `/api/snippet/verify`
+`GET /api/snippet/[slug]`
 
-Body:
-
+Response (200 OK):
 ```json
 {
-  "slug": "my-pin",
-  "password": "secret_pass" // Required if snippet is protected
+  "success": true,
+  "data": {
+    "isProtected": false,
+    "expireAt": "2026-07-30T18:00:00.000Z",
+    "content": "Secret content here..."
+  }
 }
+```
 
+### 3. Verify & Decrypt Protected Snippet
+
+`POST /api/snippet/verify`
+
+Request Body:
+```json
+{
+  "slug": "my-slug",
+  "password": "secret_pass"
+}
 ```
 
 Response (200 OK):
-
 ```json
 {
   "success": true,
   "content": "Secret content here..."
 }
-
 ```
 
 ---
@@ -189,42 +151,43 @@ Response (200 OK):
 
 ```bash
 ├── app
-│   ├── [slug]
-│   │   ├── page.jsx
-│   │   └── SnippetClient.jsx
-│   ├── api
-│   │   └── snippet
-│   │       ├── create
-│   │       └── verify
-│   ├── favicon.ico
-│   ├── globals.css
-│   ├── layout.js
-│   ├── page.js
+│   ├── [slug]
+│   │   ├── page.jsx
+│   │   └── SnippetClient.jsx
+│   ├── about
+│   │   └── page.jsx
+│   ├── api
+│   │   └── snippet
+│   │       ├── [slug]
+│   │       │   └── route.js
+│   │       ├── create
+│   │       └── verify
+│   ├── privacy-policy
+│   │   └── page.jsx
+│   ├── globals.css
+│   ├── layout.js
+│   └── page.js
 ├── components
-│   ├── Footer.jsx
-│   ├── Hero.jsx
-│   ├── ModeToggle.jsx
-│   ├── Navbar.jsx
-│   ├── theme-provider.jsx
+│   ├── ui
+│   ├── brand.jsx
+│   ├── container.jsx
+│   ├── footer.jsx
+│   ├── hero.jsx
+│   ├── mode-toggle.jsx
+│   ├── navbar.jsx
+│   └── ratelimit-alert.jsx
 └── utils
     ├── action.js
-    ├── auth.js
+    ├── auth-hash.js
     ├── crypto.js
     ├── db.js
     ├── ratelimit.js
-    ├── Session.js
+    ├── snippet-service.js
     └── Snippet.js
-
 ```
 
 ---
 
-## Contributing
+## License
 
-Contributions are welcome!
-
-1. Fork the Project.
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`).
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`).
-4. Push to the Branch (`git push origin feature/AmazingFeature`).
-5. Open a Pull Request.
+This project is licensed under the [MIT License](LICENSE). Free for lifetime use, modification, self-hosting, and distribution for personal and commercial projects.

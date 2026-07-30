@@ -1,19 +1,15 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
-import connectDB from "@/utils/db";
-import Snippet from "@/utils/Snippet";
-import { decrypt } from "@/utils/crypto";
 import { ratelimit } from "@/utils/ratelimit";
-import { isAuthenticated } from "@/utils/auth";
+import { getSnippetBySlug } from "@/utils/snippet-service";
 
 export const runtime = "nodejs";
 
 export async function GET(req, { params }) {
   try {
-    // 1. Rate Limiting (optional but good for production)
     const ip = (await headers()).get("x-forwarded-for") || "unknown";
     const { success: limitSuccess, reset } = await ratelimit.limit(`get_${ip}`);
-    
+
     if (!limitSuccess) {
       return NextResponse.json(
         { success: false, message: "Too many requests. Please slow down.", reset },
@@ -22,59 +18,19 @@ export async function GET(req, { params }) {
     }
 
     const { slug } = await params;
+    const result = await getSnippetBySlug(slug);
 
-    if (!slug || typeof slug !== "string") {
+    if (!result.success) {
       return NextResponse.json(
-        { success: false, message: "Invalid snippet slug." },
-        { status: 400 }
+        { success: false, message: result.message },
+        { status: result.status || 400 }
       );
-    }
-
-    await connectDB();
-    const snippet = await Snippet.findOne({ slug }).lean();
-
-    if (!snippet) {
-      return NextResponse.json(
-        { success: false, message: "Snippet not found." },
-        { status: 404 }
-      );
-    }
-
-    // 2. Expiry Check
-    if (snippet.expireAt && new Date(snippet.expireAt) <= new Date()) {
-      // Background cleanup
-      await Snippet.deleteOne({ _id: snippet._id }).catch(() => {});
-      return NextResponse.json(
-        { success: false, message: "Snippet expired." },
-        { status: 404 }
-      );
-    }
-
-    const isProtected = !!snippet.password;
-    let content = null;
-
-    // If public, we decrypt on the server to return immediately
-    if (!isProtected) {
-      try {
-        content = decrypt(snippet.content);
-      } catch (e) {
-        console.error("Decryption error on server:", e);
-        return NextResponse.json(
-          { success: false, message: "Error decrypting content." },
-          { status: 500 }
-        );
-      }
     }
 
     return NextResponse.json({
       success: true,
-      data: {
-        isProtected,
-        expireAt: snippet.expireAt ? new Date(snippet.expireAt).toISOString() : "Never",
-        content, // Will be null if protected, plaintext if public
-      }
+      data: result.data,
     });
-
   } catch (error) {
     console.error("Get Snippet API Error:", error);
     return NextResponse.json(

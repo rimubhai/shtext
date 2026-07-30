@@ -12,7 +12,10 @@ import {
   Shield,
   FileText,
   Globe,
-  CheckCircle2,
+  SlidersHorizontal,
+  Plus,
+  RotateCcw,
+  Trash2,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -26,8 +29,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import Container from "./Container";
-import RateLimitAlert from "./RateLimitAlert";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog";
+import Container from "./container";
+import RateLimitAlert from "./ratelimit-alert";
 
 export default function Hero() {
   const router = useRouter();
@@ -45,13 +59,32 @@ export default function Hero() {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
+  const activeOptionsCount = [
+    Boolean(formData.customSlug.trim()),
+    formData.duration !== "15m",
+    formData.protection === "password",
+  ].filter(Boolean).length;
+
+  const handleResetOptions = () => {
+    setFormData((prev) => ({
+      ...prev,
+      customSlug: "",
+      duration: "15m",
+      protection: "public",
+      password: "",
+    }));
+    toast.success("Options reset to default");
+  };
+
+  const handleClearText = () => {
+    setFormData((prev) => ({ ...prev, text: "" }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      // 1. Construct FormData manually from React State
-      // This bridges your controlled UI with the Server Action
       const payload = new FormData();
       payload.append("text", formData.text);
       payload.append("duration", formData.duration);
@@ -62,18 +95,13 @@ export default function Hero() {
         payload.append("password", formData.password);
       }
 
-      // 2. Call the Server Action directly (No fetch/API key needed)
-      // We pass 'null' as the first arg because the action expects (prevState, formData)
       const result = await createSnippet(null, payload);
 
-      // 3. Handle Error (Success redirects automatically)
       if (result && !result.success) {
         toast.error(result.message || "Failed to create snippet");
         setLoading(false);
       }
     } catch (error) {
-      // Note: Next.js redirects typically throw an error to navigate.
-      // We ignore redirect errors, but catch actual crashes.
       if (error.message === "NEXT_REDIRECT") {
         throw error;
       }
@@ -84,180 +112,238 @@ export default function Hero() {
 
   return (
     <Container>
-      <div className="w-full py-10 relative z-10">
-        <div className="text-center mb-8">
-          <h1 className="text-5xl md:text-6xl font-black tracking-tighter text-foreground uppercase">
-            Sh...
-            <span className="bg-primary text-white px-2 dark:text-black">
-              TEXT
-            </span>
-          </h1>
-        </div>
-
-        {/* MAIN FORM CONTAINER */}
-        <div className="bg-background border-2 border-black dark:border-white p-6 md:p-8 shadow-[8px_8px_0_0_rgba(0,0,0,1)] dark:shadow-[8px_8px_0_0_rgba(255,255,255,1)]">
-          <form onSubmit={handleSubmit} className="space-y-8">
-            {/* TEXT INPUT */}
-            <div className="space-y-3">
+      <div className="w-full py-8 sm:py-12">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+          {/* Text Area Header & Field */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
               <Label
                 htmlFor="text"
-                className="text-base font-black uppercase flex items-center gap-2"
+                className="text-sm font-semibold flex items-center gap-2"
               >
-                <FileText className="w-4 h-4" /> 01. Content
+                <FileText className="w-4 h-4 text-muted-foreground" /> Content
               </Label>
-              <Textarea
-                id="text"
-                required
-                value={formData.text}
-                onChange={(e) => handleChange("text", e.target.value)}
-                placeholder="Paste sensitive data here..."
-                // NOTE: rounded-none creates the outline look
-                className="min-h-[200px] resize-y rounded-none border-2 border-black dark:border-white focus-visible:ring-0 focus-visible:outline-none focus-visible:shadow-[4px_4px_0_0_rgba(0,0,0,1)] dark:focus-visible:shadow-[4px_4px_0_0_rgba(255,255,255,1)] transition-all p-4 font-mono text-base"
-              />
+              <div className="flex items-center gap-3">
+                {formData.text.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleClearText}
+                    className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-1 font-mono transition-colors"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    Clear Text
+                  </button>
+                )}
+                <span className="text-xs text-muted-foreground font-mono">
+                  {formData.text.length} chars
+                </span>
+              </div>
             </div>
+            <Textarea
+              id="text"
+              required
+              value={formData.text}
+              onChange={(e) => handleChange("text", e.target.value)}
+              placeholder="Paste sensitive data here..."
+              className="min-h-[260px] sm:min-h-[320px] font-mono text-sm leading-relaxed p-4 resize-y"
+            />
+          </div>
 
-            {/* GRID SECTION */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-              {/* SLUG INPUT */}
-              <div className="space-y-3">
-                <Label className="text-base font-black uppercase flex items-center gap-2">
-                  <Hash className="w-4 h-4" /> 02. Custom Link
-                </Label>
-                <Input
-                  value={formData.customSlug}
-                  onChange={(e) => handleChange("customSlug", e.target.value)}
-                  placeholder="e.g. project-x"
-                  // HEIGHT NORMALIZATION: h-14
-                  className="h-14 rounded-none border-2 border-black dark:border-white focus-visible:ring-0 focus-visible:outline-none focus-visible:shadow-[4px_4px_0_0_rgba(0,0,0,1)] dark:focus-visible:shadow-[4px_4px_0_0_rgba(255,255,255,1)] transition-all font-mono"
-                />
-              </div>
+          {/* Rate Limit Alert */}
+          {resetTime > 0 && (
+            <RateLimitAlert
+              resetTime={resetTime}
+              onExpire={() => setResetTime(null)}
+            />
+          )}
 
-              {/* DURATION SELECT */}
-              <div className="space-y-3">
-                <Label className="text-base font-black uppercase flex items-center gap-2">
-                  <Clock className="w-4 h-4" /> 03. Auto-Delete
-                </Label>
-                <Select
-                  value={formData.duration}
-                  onValueChange={(val) => handleChange("duration", val)}
-                >
-                  {/* Trigger with h-14 fix and flex centering */}
-                  <SelectTrigger className="h-14 w-full rounded-none border-2 border-black dark:border-white focus:ring-0 focus:shadow-[4px_4px_0_0_rgba(0,0,0,1)] dark:focus:shadow-[4px_4px_0_0_rgba(255,255,255,1)] transition-all flex items-center">
-                    <SelectValue placeholder="Select duration" />
-                  </SelectTrigger>
-
-                  <SelectContent
-                    className="
-                    rounded-none border-2 border-black dark:border-white 
-                    
-                    /* 1. Target any child with role='option' that is focused (hovered) */
-                    [&_[role=option]:focus]:bg-primary 
-                    [&_[role=option]:focus]:text-primary-foreground
-                    
-                    /* 2. Target the currently selected item */
-                    [&_[role=option][data-state=checked]]:bg-primary 
-                    [&_[role=option][data-state=checked]]:text-primary-foreground
-                  "
+          {/* Action Bar */}
+          {!resetTime && (
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+              {/* Options Dialog Trigger */}
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="default"
+                    className="h-10 px-4 gap-2 font-medium"
                   >
-                    <SelectItem value="15m">15 Minutes</SelectItem>
-                    <SelectItem value="30m">30 Minutes</SelectItem>
-                    <SelectItem value="1h">1 Hour</SelectItem>
-                    <SelectItem value="24h">24 Hours</SelectItem>
-                    <SelectItem value="7d">7 Days</SelectItem>
-                    <SelectItem value="30d">30 Days</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+                    <SlidersHorizontal className="w-4 h-4" />
+                    <span>Options</span>
+                    {activeOptionsCount > 0 && (
+                      <Badge
+                        variant="secondary"
+                        className="ml-1 px-1.5 py-0 text-[11px] font-mono"
+                      >
+                        {activeOptionsCount}
+                      </Badge>
+                    )}
+                  </Button>
+                </DialogTrigger>
 
-              {/* PROTECTION SELECTOR */}
-              <div className="space-y-3 md:col-span-2">
-                <Label className="text-base font-black uppercase flex items-center gap-2">
-                  <Shield className="w-4 h-4" /> 04. Security Level
-                </Label>
+                <DialogContent className="sm:max-w-md">
+                  <DialogHeader className="space-y-1 text-left">
+                    <DialogTitle className="text-lg font-semibold flex items-center gap-2">
+                      <SlidersHorizontal className="w-4 h-4 text-muted-foreground" />
+                      Snippet Options
+                    </DialogTitle>
+                    <DialogDescription className="text-sm text-muted-foreground">
+                      Configure link customization, expiration, and password
+                      security.
+                    </DialogDescription>
+                  </DialogHeader>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
-                  {/* OPTION 1: PUBLIC (RED) */}
-                  <div
-                    onClick={() => handleChange("protection", "public")}
-                    className={`
-                        h-14 cursor-pointer border-2 flex items-center justify-center gap-3 transition-all rounded-none
-                        ${
-                          formData.protection === "public"
-                            ? "border-red-600 bg-red-50 text-red-600 shadow-[4px_4px_0_0_#dc2626] dark:bg-red-900/20"
-                            : "border-black/20 dark:border-white/20 hover:border-red-600/50 text-muted-foreground"
+                  <div className="space-y-4 py-3">
+                    {/* Custom Link */}
+                    <div className="space-y-2">
+                      <Label className="text-xs font-semibold flex items-center gap-1.5">
+                        <Hash className="w-3.5 h-3.5 text-muted-foreground" />{" "}
+                        Custom Link
+                      </Label>
+                      <Input
+                        value={formData.customSlug}
+                        onChange={(e) =>
+                          handleChange("customSlug", e.target.value)
                         }
-                      `}
-                  >
-                    <Globe className="w-5 h-5" />
-                    <span className="font-bold uppercase tracking-wider">
-                      Public
-                    </span>
+                        placeholder="e.g. project-x"
+                        className="font-mono text-sm"
+                      />
+                    </div>
+
+                    {/* Auto-Delete Duration */}
+                    <div className="space-y-2">
+                      <Label className="text-xs font-semibold flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-muted-foreground" />{" "}
+                        Auto-Delete
+                      </Label>
+                      <Select
+                        value={formData.duration}
+                        onValueChange={(val) => handleChange("duration", val)}
+                      >
+                        <SelectTrigger className="w-full font-mono text-sm">
+                          <SelectValue placeholder="Select duration" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="15m">15 Minutes</SelectItem>
+                          <SelectItem value="30m">30 Minutes</SelectItem>
+                          <SelectItem value="1h">1 Hour</SelectItem>
+                          <SelectItem value="2h">2 Hours</SelectItem>
+                          <SelectItem value="6h">6 Hours</SelectItem>
+                          <SelectItem value="12h">12 Hours</SelectItem>
+                          <SelectItem value="24h">24 Hours</SelectItem>
+                          <SelectItem value="7d">7 Days</SelectItem>
+                          <SelectItem value="15d">15 Days</SelectItem>
+                          <SelectItem value="30d">30 Days</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Security Level */}
+                    <div className="space-y-2">
+                      <Label className="text-xs font-semibold flex items-center gap-1.5">
+                        <Shield className="w-3.5 h-3.5 text-muted-foreground" />{" "}
+                        Security Level
+                      </Label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button
+                          type="button"
+                          variant={
+                            formData.protection === "public"
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() => handleChange("protection", "public")}
+                          className="w-full gap-2 justify-center"
+                        >
+                          <Globe className="w-4 h-4" />
+                          Public
+                        </Button>
+                        <Button
+                          type="button"
+                          variant={
+                            formData.protection === "password"
+                              ? "default"
+                              : "outline"
+                          }
+                          size="sm"
+                          onClick={() => handleChange("protection", "password")}
+                          className="w-full gap-2 justify-center"
+                        >
+                          <Lock className="w-4 h-4" />
+                          Password
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Password Field */}
+                    {formData.protection === "password" && (
+                      <div className="space-y-2 animate-in fade-in slide-in-from-top-1">
+                        <Label className="text-xs font-semibold flex items-center gap-1.5">
+                          <Lock className="w-3.5 h-3.5 text-muted-foreground" />{" "}
+                          Access Password
+                        </Label>
+                        <Input
+                          type="password"
+                          required
+                          value={formData.password}
+                          onChange={(e) =>
+                            handleChange("password", e.target.value)
+                          }
+                          placeholder="Enter password..."
+                          className="font-mono text-sm"
+                        />
+                      </div>
+                    )}
                   </div>
 
-                  {/* OPTION 2: PASSWORD (GREEN) */}
-                  <div
-                    onClick={() => handleChange("protection", "password")}
-                    className={`
-                        h-14 cursor-pointer border-2 flex items-center justify-center gap-3 transition-all rounded-none
-                        ${
-                          formData.protection === "password"
-                            ? "border-green-600 bg-green-50 text-green-600 shadow-[4px_4px_0_0_#16a34a] dark:bg-green-900/20"
-                            : "border-black/20 dark:border-white/20 hover:border-green-600/50 text-muted-foreground"
-                        }
-                      `}
-                  >
-                    <Lock className="w-5 h-5" />
-                    <span className="font-bold uppercase tracking-wider">
-                      Password
-                    </span>
-                  </div>
-                </div>
-              </div>
+                  <DialogFooter className="flex flex-col-reverse sm:flex-row items-center sm:justify-between gap-2 border-t pt-3">
+                    {activeOptionsCount > 0 ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleResetOptions}
+                        className="text-xs text-muted-foreground hover:text-destructive gap-1.5 w-full sm:w-auto justify-center"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        Reset Options
+                      </Button>
+                    ) : (
+                      <div />
+                    )}
+                    <DialogClose asChild>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        className="w-full sm:w-auto"
+                      >
+                        Done
+                      </Button>
+                    </DialogClose>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
 
-              {/* PASSWORD FIELD (Only shows if protected) */}
-              {formData.protection === "password" && (
-                <div className="space-y-3 md:col-span-2 animate-in fade-in slide-in-from-top-2">
-                  <Label className="text-base font-black uppercase flex items-center gap-2 text-green-600">
-                    <CheckCircle2 className="w-4 h-4" /> Set Password
-                  </Label>
-                  <Input
-                    type="password"
-                    required
-                    value={formData.password}
-                    onChange={(e) => handleChange("password", e.target.value)}
-                    placeholder="Enter access code..."
-                    // Green accent on focus to match the theme
-                    className="h-14 rounded-none border-2 border-black dark:border-white focus-visible:ring-0 focus-visible:outline-none focus-visible:border-green-600 focus-visible:shadow-[4px_4px_0_0_#16a34a] transition-all"
-                  />
-                </div>
-              )}
+              {/* Submit Button */}
+              <Button
+                type="submit"
+                disabled={loading}
+                className="h-10 px-6 font-semibold gap-2"
+              >
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <>
+                    <Plus className="h-4 w-4" />
+                    Create Snippet
+                  </>
+                )}
+              </Button>
             </div>
-
-            {/* RATE LIMIT ALERT */}
-            {resetTime > 0 && (
-              <div className="pt-4">
-                <RateLimitAlert resetTime={resetTime} onExpire={() => setResetTime(null)} />
-              </div>
-            )}
-
-            {/* SUBMIT BUTTON */}
-            {!resetTime && (
-              <div className="pt-4">
-                <Button
-                  type="submit"
-                  disabled={loading}
-                  className="h-14 w-full px-3 sm:px-4 text-3xl rounded-none border-2 border-black dark:border-white shadow-[4px_4px_0_0_rgba(0,0,0,1)] dark:shadow-[4px_4px_0_0_rgba(255,255,255,1)] hover:shadow-none hover:dark:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all flex items-center justify-center gap-2 font-bold bg-primary text-primary-foreground"
-                >
-                  {loading ? (
-                    <Loader2 className="h-8 w-8 animate-spin" />
-                  ) : (
-                    <>Create Snippet</>
-                  )}
-                </Button>
-              </div>
-            )}
-          </form>
-        </div>
+          )}
+        </form>
       </div>
     </Container>
   );
