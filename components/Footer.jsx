@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Brand from "./Brand";
-import Container from "./container";
+import Container from "./Container";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();

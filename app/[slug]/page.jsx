@@ -1,11 +1,11 @@
-import SnippetClient from "./SnippetClient";
+import Container from "@/components/Container";
 import RateLimitAlert from "@/components/ratelimit-alert";
-import Link from "next/link";
-import { ArrowLeft, FileQuestion } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import Container from "@/components/container";
 import { getSnippetBySlug } from "@/utils/snippet-service";
+import { ArrowLeft, FileQuestion } from "lucide-react";
+import Link from "next/link";
+import SnippetClient from "./SnippetClient";
 
 export const dynamic = "force-dynamic";
 

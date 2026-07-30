@@ -1,14 +1,7 @@
-import Container from "@/components/container";
+import Container from "@/components/Container";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import {
-  ArrowRight,
-  CheckCircle2,
-  ShieldCheck,
-  Zap,
-  Lock,
-  Code2,
-} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRight, CheckCircle2, Code2, Lock, ShieldCheck, Zap } from "lucide-react";
 import Link from "next/link";
 
 export const metadata = {
@@ -52,7 +45,9 @@ export default function AboutPage() {
           About Sh...Text
         </h1>
         <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-          Sharing temporary code snippets, API keys, or private notes shouldn&apos;t require creating accounts or leaving permanent trails. Sh...Text provides a clean, minimal interface for sharing encrypted notes that self-destruct when they expire.
+          Sharing temporary code snippets, API keys, or private notes shouldn&apos;t require
+          creating accounts or leaving permanent trails. Sh...Text provides a clean, minimal
+          interface for sharing encrypted notes that self-destruct when they expire.
         </p>
       </section>
 
@@ -83,9 +78,7 @@ export default function AboutPage() {
       {/* Contact & Source */}
       <section className="pt-6 border-t space-y-6">
         <div className="space-y-1">
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
-            Open Source & Support
-          </h2>
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Open Source & Support</h2>
           <p className="text-sm text-muted-foreground max-w-xl">
             Have questions or suggestions? You can inspect the source code or reach out via email.
           </p>
@@ -98,16 +91,8 @@ export default function AboutPage() {
             </Button>
           </Link>
 
-          <Link
-            href="https://github.com/rimu-7/shtext"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Button
-              variant="outline"
-              size="lg"
-              className="w-full sm:w-auto gap-2 font-medium"
-            >
+          <Link href="https://github.com/rimu-7/shtext" target="_blank" rel="noopener noreferrer">
+            <Button variant="outline" size="lg" className="w-full sm:w-auto gap-2 font-medium">
               <CheckCircle2 className="h-4 w-4" />
               View Source on GitHub
             </Button>

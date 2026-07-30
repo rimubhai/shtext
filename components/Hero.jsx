@@ -1,26 +1,37 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "next-toast";
 import { createSnippet } from "@/utils/action";
 import {
-  Loader2,
-  Lock,
   Clock,
-  Hash,
-  Shield,
   FileText,
   Globe,
-  SlidersHorizontal,
+  Hash,
+  Loader2,
+  Lock,
   Plus,
   RotateCcw,
+  Shield,
+  SlidersHorizontal,
   Trash2,
 } from "lucide-react";
+import { toast } from "next-toast";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -28,19 +39,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogFooter,
-  DialogClose,
-} from "@/components/ui/dialog";
-import Container from "./container";
+import { Textarea } from "@/components/ui/textarea";
+import Container from "./Container";
 import RateLimitAlert from "./ratelimit-alert";
 
 export default function Hero() {
@@ -117,10 +117,7 @@ export default function Hero() {
           {/* Text Area Header & Field */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label
-                htmlFor="text"
-                className="text-sm font-semibold flex items-center gap-2"
-              >
+              <Label htmlFor="text" className="text-sm font-semibold flex items-center gap-2">
                 <FileText className="w-4 h-4 text-muted-foreground" /> Content
               </Label>
               <div className="flex items-center gap-3">
@@ -151,10 +148,7 @@ export default function Hero() {
 
           {/* Rate Limit Alert */}
           {resetTime > 0 && (
-            <RateLimitAlert
-              resetTime={resetTime}
-              onExpire={() => setResetTime(null)}
-            />
+            <RateLimitAlert resetTime={resetTime} onExpire={() => setResetTime(null)} />
           )}
 
           {/* Action Bar */}
@@ -172,10 +166,7 @@ export default function Hero() {
                     <SlidersHorizontal className="w-4 h-4" />
                     <span>Options</span>
                     {activeOptionsCount > 0 && (
-                      <Badge
-                        variant="secondary"
-                        className="ml-1 px-1.5 py-0 text-[11px] font-mono"
-                      >
+                      <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-[11px] font-mono">
                         {activeOptionsCount}
                       </Badge>
                     )}
@@ -189,8 +180,7 @@ export default function Hero() {
                       Snippet Options
                     </DialogTitle>
                     <DialogDescription className="text-sm text-muted-foreground">
-                      Configure link customization, expiration, and password
-                      security.
+                      Configure link customization, expiration, and password security.
                     </DialogDescription>
                   </DialogHeader>
 
@@ -198,14 +188,11 @@ export default function Hero() {
                     {/* Custom Link */}
                     <div className="space-y-2">
                       <Label className="text-xs font-semibold flex items-center gap-1.5">
-                        <Hash className="w-3.5 h-3.5 text-muted-foreground" />{" "}
-                        Custom Link
+                        <Hash className="w-3.5 h-3.5 text-muted-foreground" /> Custom Link
                       </Label>
                       <Input
                         value={formData.customSlug}
-                        onChange={(e) =>
-                          handleChange("customSlug", e.target.value)
-                        }
+                        onChange={(e) => handleChange("customSlug", e.target.value)}
                         placeholder="e.g. project-x"
                         className="font-mono text-sm"
                       />
@@ -214,8 +201,7 @@ export default function Hero() {
                     {/* Auto-Delete Duration */}
                     <div className="space-y-2">
                       <Label className="text-xs font-semibold flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-muted-foreground" />{" "}
-                        Auto-Delete
+                        <Clock className="w-3.5 h-3.5 text-muted-foreground" /> Auto-Delete
                       </Label>
                       <Select
                         value={formData.duration}
@@ -242,17 +228,12 @@ export default function Hero() {
                     {/* Security Level */}
                     <div className="space-y-2">
                       <Label className="text-xs font-semibold flex items-center gap-1.5">
-                        <Shield className="w-3.5 h-3.5 text-muted-foreground" />{" "}
-                        Security Level
+                        <Shield className="w-3.5 h-3.5 text-muted-foreground" /> Security Level
                       </Label>
                       <div className="grid grid-cols-2 gap-2">
                         <Button
                           type="button"
-                          variant={
-                            formData.protection === "public"
-                              ? "default"
-                              : "outline"
-                          }
+                          variant={formData.protection === "public" ? "default" : "outline"}
                           size="sm"
                           onClick={() => handleChange("protection", "public")}
                           className="w-full gap-2 justify-center"
@@ -262,11 +243,7 @@ export default function Hero() {
                         </Button>
                         <Button
                           type="button"
-                          variant={
-                            formData.protection === "password"
-                              ? "default"
-                              : "outline"
-                          }
+                          variant={formData.protection === "password" ? "default" : "outline"}
                           size="sm"
                           onClick={() => handleChange("protection", "password")}
                           className="w-full gap-2 justify-center"
@@ -281,16 +258,13 @@ export default function Hero() {
                     {formData.protection === "password" && (
                       <div className="space-y-2 animate-in fade-in slide-in-from-top-1">
                         <Label className="text-xs font-semibold flex items-center gap-1.5">
-                          <Lock className="w-3.5 h-3.5 text-muted-foreground" />{" "}
-                          Access Password
+                          <Lock className="w-3.5 h-3.5 text-muted-foreground" /> Access Password
                         </Label>
                         <Input
                           type="password"
                           required
                           value={formData.password}
-                          onChange={(e) =>
-                            handleChange("password", e.target.value)
-                          }
+                          onChange={(e) => handleChange("password", e.target.value)}
                           placeholder="Enter password..."
                           className="font-mono text-sm"
                         />
@@ -314,11 +288,7 @@ export default function Hero() {
                       <div />
                     )}
                     <DialogClose asChild>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        className="w-full sm:w-auto"
-                      >
+                      <Button type="button" variant="secondary" className="w-full sm:w-auto">
                         Done
                       </Button>
                     </DialogClose>
@@ -327,11 +297,7 @@ export default function Hero() {
               </Dialog>
 
               {/* Submit Button */}
-              <Button
-                type="submit"
-                disabled={loading}
-                className="h-10 px-6 font-semibold gap-2"
-              >
+              <Button type="submit" disabled={loading} className="h-10 px-6 font-semibold gap-2">
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (

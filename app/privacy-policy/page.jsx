@@ -1,7 +1,7 @@
-import Container from "@/components/container";
+import Container from "@/components/Container";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { ArrowLeft, ShieldCheck, Lock, Clock, KeyRound } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowLeft, Clock, KeyRound, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
 export const metadata = {
@@ -45,7 +45,8 @@ export default function PrivacyPolicy() {
           Privacy Policy
         </h1>
         <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-          Sh...Text is designed around data minimization. We only store the encrypted payload and necessary metadata required to serve your snippet until it expires.
+          Sh...Text is designed around data minimization. We only store the encrypted payload and
+          necessary metadata required to serve your snippet until it expires.
         </p>
       </section>
 
@@ -54,7 +55,9 @@ export default function PrivacyPolicy() {
         <div className="space-y-3">
           <h2 className="text-xl font-bold tracking-tight">Database Transparency</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Below is an exact example of how a snippet document is structured in our database. Encrypted payloads are formatted as <code className="text-xs bg-muted px-1.5 py-0.5 rounded">iv:authTag:ciphertext</code>.
+            Below is an exact example of how a snippet document is structured in our database.
+            Encrypted payloads are formatted as{" "}
+            <code className="text-xs bg-muted px-1.5 py-0.5 rounded">iv:authTag:ciphertext</code>.
           </p>
         </div>
 

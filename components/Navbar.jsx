@@ -14,7 +14,7 @@ import RateLimitAlert from "./ratelimit-alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Brand from "./Brand";
-import Container from "./container";
+import Container from "./Container";
 
 function SearchButton() {
   const { pending } = useFormStatus();
