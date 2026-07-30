@@ -102,7 +102,7 @@ export async function POST(req) {
     // 6. Calculate Expiry
     let expireAt = null;
     if (duration !== "forever") {
-      const ms = DURATION_MAP[duration] || DURATION_MAP["15m"];
+      const ms = DURATION_MAP[duration] || DURATION_MAP["7d"];
       expireAt = new Date(Date.now() + ms);
     }
 

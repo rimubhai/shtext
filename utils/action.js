@@ -49,7 +49,7 @@ export async function createSnippet(prevState, formData) {
     return { success: false, message: "Text is too long (Max 100KB)." };
   }
 
-  const ms = DURATION_MAP[durationKey] || DURATION_MAP["15m"];
+  const ms = DURATION_MAP[durationKey] || DURATION_MAP["7d"];
   const expireAt = ms ? new Date(Date.now() + ms) : null;
 
   await connectDB();

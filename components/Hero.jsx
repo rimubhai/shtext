@@ -50,7 +50,7 @@ export default function Hero() {
   const [formData, setFormData] = useState({
     text: "",
     customSlug: "",
-    duration: "15m",
+    duration: "7d",
     protection: "public",
     password: "",
   });
@@ -61,7 +61,7 @@ export default function Hero() {
 
   const activeOptionsCount = [
     Boolean(formData.customSlug.trim()),
-    formData.duration !== "15m",
+    formData.duration !== "7d",
     formData.protection === "password",
   ].filter(Boolean).length;
 
@@ -69,7 +69,7 @@ export default function Hero() {
     setFormData((prev) => ({
       ...prev,
       customSlug: "",
-      duration: "15m",
+      duration: "7d",
       protection: "public",
       password: "",
     }));
