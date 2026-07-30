@@ -1,11 +1,11 @@
-import { Domine, DM_Sans, Space_Mono } from "next/font/google";
+import { DM_Sans, Domine, Space_Mono } from "next/font/google";
 import "./globals.css";
 
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import { ThemeProvider } from "@/components/theme-provider";
-import Script from "next/script";
 import { NextToast } from "next-toast";
+import Script from "next/script";
 
 // Serif Font
 const domine = Domine({
@@ -97,8 +97,7 @@ export const metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Sh...Text | Secure Self-Destructing Notes",
-    description:
-      "Share passwords and secrets securely. They vanish automatically.",
+    description: "Share passwords and secrets securely. They vanish automatically.",
     images: ["/og-image.png"],
     creator: "@your_twitter_handle",
   },
@@ -132,8 +131,7 @@ export default function RootLayout({ children }) {
       price: "0",
       priceCurrency: "USD",
     },
-    featureList:
-      "AES-256 Encryption, Self-Destructing Links, Password Protection",
+    featureList: "AES-256 Encryption, Self-Destructing Links, Password Protection",
   };
 
   return (
@@ -157,11 +155,7 @@ export default function RootLayout({ children }) {
           <div className="flex flex-col min-h-screen">
             <Navbar />
             <div className="flex-1">{children}</div>
-            <NextToast
-              position="top-center"
-              richColors={true}
-              closeButton={true}
-            />
+            <NextToast position="top-center" richColors={true} closeButton={true} />
             <Footer />
           </div>
         </ThemeProvider>
