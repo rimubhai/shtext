@@ -1,20 +1,20 @@
 "use client";
 
+import { accessSnippet } from "@/utils/action";
+import { Loader2, Plus, Search } from "lucide-react";
+import { toast } from "next-toast";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus, Search, Loader2 } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { toast } from "next-toast";
 import { ModeToggle } from "./mode-toggle";
-import { accessSnippet } from "@/utils/action";
 import RateLimitAlert from "./ratelimit-alert";
 
 // Shadcn imports
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import Brand from "./Brand";
 import Container from "./container";
-import Brand from "./brand";
 
 function SearchButton() {
   const { pending } = useFormStatus();
@@ -72,10 +72,7 @@ export default function Navbar() {
             </form>
             {resetTime > 0 && (
               <div className="absolute top-11 left-0 w-full z-50">
-                <RateLimitAlert
-                  resetTime={resetTime}
-                  onExpire={() => setResetTime(null)}
-                />
+                <RateLimitAlert resetTime={resetTime} onExpire={() => setResetTime(null)} />
               </div>
             )}
           </div>

@@ -1,8 +1,8 @@
 import { DM_Sans, Domine, Space_Mono } from "next/font/google";
 import "./globals.css";
 
-import Footer from "@/components/footer";
-import Navbar from "@/components/navbar";
+import Footer from "@/components/Footer";
+import Navbar from "@/components/Navbar";
 import { ThemeProvider } from "@/components/theme-provider";
 import { NextToast } from "next-toast";
 import Script from "next/script";
